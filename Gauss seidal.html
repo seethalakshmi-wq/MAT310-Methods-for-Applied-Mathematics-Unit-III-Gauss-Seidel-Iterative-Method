@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAT310 | Gauss-Seidel Iterative Method</title>
+<style>
+:root{--navy:#17324d;--blue:#2563a6;--pale:#edf5fc;--ink:#263445;--muted:#5c6b7a;--line:#d8e1ea;--green:#16734a;--gold:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:var(--ink);font:16px/1.6 Arial,sans-serif}
+header{background:linear-gradient(120deg,#17324d,#2563a6);color:white;padding:42px 20px}
+.wrap{max-width:980px;margin:auto;padding:0 20px}header h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:8px 0}header p{max-width:720px;margin:12px 0 0;color:#e5eef8}
+.tag{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:bold;color:#cfe4fa}
+nav{background:white;border-bottom:1px solid var(--line);padding:10px 20px;position:sticky;top:0;z-index:2}
+nav .wrap{display:flex;gap:18px;flex-wrap:wrap}nav a{color:var(--blue);text-decoration:none;font-weight:bold;font-size:14px}
+main{padding:26px 0 50px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:24px;margin:18px 0;box-shadow:0 3px 12px #17324d0a}
+h2{color:var(--navy);margin:0 0 12px;font-size:24px}h3{color:var(--navy);margin:18px 0 8px}
+.math{background:var(--pale);border-left:4px solid var(--blue);padding:14px 18px;border-radius:8px;font-family:Georgia,serif;font-size:18px;overflow-x:auto}
+.small{color:var(--muted);font-size:14px}.outcomes li{margin:6px 0}
+.example-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.example-grid>div{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:14px}
+label{display:block;font-weight:bold;margin:10px 0 4px}input{width:100%;max-width:220px;padding:10px;border:1px solid #b8c6d5;border-radius:7px;font-size:16px}
+button{background:var(--blue);color:white;border:0;border-radius:8px;padding:11px 17px;font-weight:bold;cursor:pointer;margin:12px 8px 4px 0}button.secondary{background:#e8eef5;color:var(--navy)}
+button:hover{filter:brightness(.94)}.table-wrap{overflow-x:auto;margin-top:14px}table{border-collapse:collapse;width:100%;min-width:540px}th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;font-variant-numeric:tabular-nums}th{background:var(--pale);color:var(--navy)}th:first-child,td:first-child{text-align:center}
+.result{padding:12px;background:#eef8f2;border:1px solid #cce7d7;border-radius:8px;margin-top:12px;color:#145b3c}
+.question{padding:14px 0;border-bottom:1px solid var(--line)}.question:last-child{border:0}.question label{font-weight:normal;display:inline;margin-left:6px}.feedback{font-weight:bold;margin-top:10px}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+@media(max-width:600px){.card{padding:18px}header{padding:32px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="tag">MAT310 · Methods for Applied Mathematics · Unit III</div>
+<h1>Gauss-Seidel Iterative Method</h1>
+<p>An interactive learning resource for solving systems of linear equations using successive approximations.</p></div></header>
+<nav><div class="wrap"><a href="#outcomes">Learning outcomes</a><a href="#concept">Concept</a><a href="#example">Worked example</a><a href="#calculator">Calculator</a><a href="#quiz">Quiz</a><a href="#practice">Practice</a></div></nav>
+<main class="wrap">
+<section class="card" id="outcomes"><h2>Learning outcomes</h2><p>After completing this resource, students will be able to:</p><ul class="outcomes"><li>Explain the basic idea of the Gauss-Seidel method.</li><li>Rearrange a system of equations into iterative form.</li><li>Calculate successive approximations using the latest available values.</li><li>Use a stopping tolerance to decide when to stop iterating.</li></ul></section>
+<section class="card" id="concept"><h2>1. Central idea</h2><p>The Gauss-Seidel method is an iterative numerical technique used to approximate the solution of a system of linear equations. Each newly calculated value is used immediately in the next calculation within the same iteration.</p>
+<div class="math">For a system of three equations:<br>
+a₁₁x + a₁₂y + a₁₃z = b₁<br>
+a₂₁x + a₂₂y + a₂₃z = b₂<br>
+a₃₁x + a₃₂y + a₃₃z = b₃<br><br>
+x⁽ᵏ⁺¹⁾ = [b₁ − a₁₂y⁽ᵏ⁾ − a₁₃z⁽ᵏ⁾] / a₁₁<br>
+y⁽ᵏ⁺¹⁾ = [b₂ − a₂₁x⁽ᵏ⁺¹⁾ − a₂₃z⁽ᵏ⁾] / a₂₂<br>
+z⁽ᵏ⁺¹⁾ = [b₃ − a₃₁x⁽ᵏ⁺¹⁾ − a₃₂y⁽ᵏ⁺¹⁾] / a₃₃</div>
+<p class="small">A sufficient condition for convergence is strict diagonal dominance in every row. Convergence is not guaranteed for every system.</p></section>
+<section class="card" id="example"><h2>2. Worked example</h2><p>Solve the following system using the Gauss-Seidel method, starting with x₀ = y₀ = z₀ = 0.</p>
+<div class="math">10x − y + 2z = 6<br>−x + 11y − z = 22<br>2x − y + 10z = −10</div>
+<h3>Step 1: Rearrange the equations</h3><div class="math">x = (6 + y − 2z) / 10<br>y = (22 + x + z) / 11<br>z = (−10 − 2x + y) / 10</div>
+<h3>Step 2: First iteration</h3><p>Using the initial values (0, 0, 0):</p>
+<div class="math">x₁ = (6 + 0 − 0)/10 = 0.600000<br>
+y₁ = (22 + 0.600000 + 0)/11 = 2.054545<br>
+z₁ = (−10 − 2(0.600000) + 2.054545)/10 = −0.914545</div>
+<h3>Step 3: Continue</h3><p>Use the latest values immediately in the next iteration. The values approach the exact solution (1, 2, −1).</p></section>
+<section class="card" id="calculator"><h2>3. Interactive calculator</h2><p>This calculator uses the worked-example system above. Change the initial guesses, tolerance or maximum iterations and calculate the sequence.</p>
+<div class="example-grid">
+<div><label for="x0">Initial x₀</label><input id="x0" type="number" step="any" value="0"></div>
+<div><label for="y0">Initial y₀</label><input id="y0" type="number" step="any" value="0"></div>
+<div><label for="z0">Initial z₀</label><input id="z0" type="number" step="any" value="0"></div>
+<div><label for="tol">Tolerance</label><input id="tol" type="number" step="any" min="0.000000001" value="0.00001"></div>
+<div><label for="maxit">Maximum iterations</label><input id="maxit" type="number" min="1" max="100" step="1" value="25"></div>
+</div>
+<button onclick="calculate()">Calculate iterations</button><button class="secondary" onclick="resetCalc()">Reset</button>
+<div id="status" aria-live="polite"></div><div class="table-wrap" id="table"></div>
+</section>
+<section class="card" id="quiz"><h2>4. Check your understanding</h2>
+<div class="question"><p><strong>1. What is the key feature of the Gauss-Seidel method?</strong></p>
+<input type="radio" name="q1" id="q1a" value="a"><label for="q1a">It uses newly calculated values immediately.</label><br>
+<input type="radio" name="q1" id="q1b" value="b"><label for="q1b">It uses only the initial values in every iteration.</label><br>
+<input type="radio" name="q1" id="q1c" value="c"><label for="q1c">It avoids iteration completely.</label></div>
+<div class="question"><p><strong>2. Which condition is sufficient for convergence?</strong></p>
+<input type="radio" name="q2" id="q2a" value="a"><label for="q2a">All coefficients are negative.</label><br>
+<input type="radio" name="q2" id="q2b" value="b"><label for="q2b">Strict diagonal dominance in every row.</label><br>
+<input type="radio" name="q2" id="q2c" value="c"><label for="q2c">The right-hand sides are zero.</label></div>
+<div class="question"><p><strong>3. For the example, what is the exact solution?</strong></p>
+<input type="radio" name="q3" id="q3a" value="a"><label for="q3a">(0, 0, 0)</label><br>
+<input type="radio" name="q3" id="q3b" value="b"><label for="q3b">(1, 2, −1)</label><br>
+<input type="radio" name="q3" id="q3c" value="c"><label for="q3c">(2, 1, −1)</label></div>
+<button onclick="checkQuiz()">Check answers</button><div id="quizResult" class="feedback" aria-live="polite"></div>
+</section>
+<section class="card" id="practice"><h2>5. Practice and reflection</h2><p><strong>Practice:</strong> Apply the Gauss-Seidel method to the system below, starting with x₀ = y₀ = 0. Perform at least three iterations.</p>
+<div class="math">8x + y = 9<br>2x + 7y = 9</div>
+<p>Rearranged form: x = (9 − y)/8 and y = (9 − 2x)/7.</p>
+<h3>Reflect</h3><ul><li>Why is diagonal dominance useful?</li><li>How does the Gauss-Seidel method differ from the Jacobi method?</li><li>What happens if the tolerance is made smaller?</li></ul>
+<p class="small">Teaching note: Ask students to show each iteration clearly and compare their final approximation with a direct solution.</p></section>
+</main>
+<footer>MAT310 · Interactive learning resource · Review calculations and follow your course syllabus.</footer>
+<script>
+function fmt(v){return Number(v).toFixed(6)}
+function calculate(){
+ const x0=Number(document.getElementById('x0').value),y0=Number(document.getElementById('y0').value),z0=Number(document.getElementById('z0').value);
+ const tol=Number(document.getElementById('tol').value),maxit=Number(document.getElementById('maxit').value);
+ const status=document.getElementById('status'),table=document.getElementById('table');
+ if(![x0,y0,z0,tol,maxit].every(Number.isFinite)||tol<=0||maxit<1||maxit>100||!Number.isInteger(maxit)){status.innerHTML='<p class="feedback">Enter valid finite values, a positive tolerance and 1–100 whole iterations.</p>';table.innerHTML='';return}
+ let x=x0,y=y0,z=z0,rows=[{k:0,x,y,z,err:'—'}],converged=false;
+ for(let k=1;k<=maxit;k++){
+  const oldX=x,oldY=y,oldZ=z;
+  x=(6+y-2*z)/10;
+  y=(22+x+z)/11;
+  z=(-10-2*x+y)/10;
+  const err=Math.max(Math.abs(x-oldX),Math.abs(y-oldY),Math.abs(z-oldZ));
+  rows.push({k,x,y,z,err});
+  if(err<tol){converged=true;break}
+ }
+ status.innerHTML=converged?`<div class="result"><strong>Converged.</strong> Maximum change is below ${tol}. Approximate solution: x = ${fmt(x)}, y = ${fmt(y)}, z = ${fmt(z)}.</div>`:`<p class="feedback">The tolerance was not reached within ${maxit} iterations. Last approximation: (${fmt(x)}, ${fmt(y)}, ${fmt(z)}).</p>`;
+ table.innerHTML='<table><thead><tr><th>Iteration</th><th>x</th><th>y</th><th>z</th><th>Maximum change</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r.k}</td><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${fmt(r.z)}</td><td>${r.err==='—'?'—':fmt(r.err)}</td></tr>`).join('')+'</tbody></table>';
+}
+function resetCalc(){document.getElementById('x0').value=0;document.getElementById('y0').value=0;document.getElementById('z0').value=0;document.getElementById('tol').value='0.00001';document.getElementById('maxit').value=25;document.getElementById('status').innerHTML='';document.getElementById('table').innerHTML=''}
+function checkQuiz(){const answers={q1:'a',q2:'b',q3:'b'};let score=0;for(const [q,a] of Object.entries(answers)){const selected=document.querySelector(`input[name="${q}"]:checked`);if(selected&&selected.value===a)score++}document.getElementById('quizResult').textContent=`You scored ${score} out of 3. ${score===3?'Excellent work!':'Review the concept and try again.'}`}
+calculate();
+</script>
+</body></html>
